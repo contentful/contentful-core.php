@@ -42,7 +42,8 @@ class Exception extends \RuntimeException implements \Serializable
     public function __construct(RequestException $previous, string $message = '')
     {
         $this->request = $previous->getRequest();
-        $this->response = $previous->getResponse();
+        // Guzzle 8 only exposes getResponse() on response exceptions.
+        $this->response = method_exists($previous, 'getResponse') ? $previous->getResponse() : null;
 
         if ($this->response) {
             $this->requestId = $this->response->getHeaderLine('X-Contentful-Request-Id');

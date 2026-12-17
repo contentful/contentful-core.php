@@ -12,10 +12,6 @@ declare(strict_types=1);
 namespace Contentful\Tests;
 
 use Contentful\Core\Api\Link;
-
-use function GuzzleHttp\json_decode as guzzle_json_decode;
-use function GuzzleHttp\json_encode as guzzle_json_encode;
-
 use PHPUnit\Framework\TestCase as BaseTestCase;
 
 /**
@@ -57,7 +53,7 @@ class TestCase extends BaseTestCase
     {
         $dir = $this->convertClassToFixturePath(debug_backtrace()[1]['class']);
 
-        $this->assertJsonStringEqualsJsonFile($dir.'/'.$file, guzzle_json_encode($object), $message);
+        $this->assertJsonStringEqualsJsonFile($dir.'/'.$file, json_encode($object, \JSON_THROW_ON_ERROR), $message);
     }
 
     /**
@@ -76,8 +72,8 @@ class TestCase extends BaseTestCase
     protected function assertJsonStructuresAreEqual($expected, $object, string $message = '')
     {
         $this->assertJsonStringEqualsJsonString(
-            guzzle_json_encode($expected, \JSON_UNESCAPED_UNICODE | \JSON_PRETTY_PRINT),
-            guzzle_json_encode($object, \JSON_UNESCAPED_UNICODE | \JSON_PRETTY_PRINT),
+            json_encode($expected, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_PRETTY_PRINT),
+            json_encode($object, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_PRETTY_PRINT),
             $message
         );
     }
@@ -96,7 +92,7 @@ class TestCase extends BaseTestCase
     {
         $dir = $this->convertClassToFixturePath(debug_backtrace()[1]['class']);
 
-        return guzzle_json_decode(file_get_contents($dir.'/'.$file), true);
+        return json_decode(file_get_contents($dir.'/'.$file), true, 512, \JSON_THROW_ON_ERROR);
     }
 
     protected function getTestFixturesPath(): string

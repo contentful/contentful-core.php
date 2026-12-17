@@ -12,9 +12,11 @@ declare(strict_types=1);
 namespace Contentful\Tests\Core\Unit\Api;
 
 use Contentful\Core\Api\Requester;
+use Contentful\Core\Exception\NotFoundException;
 use Contentful\Tests\TestCase;
 use GuzzleHttp\Client as HttpClient;
 use GuzzleHttp\Handler\CurlHandler;
+use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -54,5 +56,21 @@ class RequesterTest extends TestCase
         $this->assertNull($message->getException());
         $this->assertFalse($message->isError());
         $this->assertGreaterThanOrEqual(0, $message->getDuration());
+    }
+
+    public function testClientErrorKeepsResponseAndMapsException(): void
+    {
+        $response = new Response(
+            404,
+            [],
+            '{"sys":{"type":"Error","id":"NotFound"},"message":"Missing entry"}'
+        );
+        $stack = HandlerStack::create(new MockHandler([$response]));
+        $requester = new Requester(new HttpClient(['handler' => $stack]), 'DELIVERY');
+
+        $message = $requester->sendRequest(new Request('GET', 'https://example.invalid/entries/missing'));
+
+        $this->assertSame($response, $message->getResponse());
+        $this->assertInstanceOf(NotFoundException::class, $message->getException());
     }
 }

@@ -54,9 +54,7 @@ class Requester
         try {
             $response = $this->httpClient->send($request);
         } catch (ClientException $exception) {
-            $response = $exception->hasResponse()
-                ? $exception->getResponse()
-                : null;
+            $response = $exception->getResponse();
 
             $exception = $this->createCustomException($exception);
         }

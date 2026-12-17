@@ -14,6 +14,7 @@ namespace Contentful\Tests\Core\Unit\Api;
 use Contentful\Core\Api\Exception;
 use Contentful\Core\Api\Message;
 use Contentful\Tests\TestCase;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Message as GuzzleMessage;
 use GuzzleHttp\Psr7\Request;
@@ -34,7 +35,7 @@ class MessageTest extends TestCase
             [],
             '{"message":"Hello to who?"}'
         );
-        $exception = new Exception(new RequestException('Not Found', $request, $response));
+        $exception = new Exception(new ClientException('Not Found', $request, $response));
 
         $message = new Message('DELIVERY', 0.5, $request, $response, $exception);
 
@@ -70,7 +71,7 @@ class MessageTest extends TestCase
             [],
             '{"message":"Hello to who?"}'
         );
-        $requestException = new RequestException('Not Found', $request, $response);
+        $requestException = new ClientException('Not Found', $request, $response);
         $exception = new Exception($requestException);
 
         new Message('INVALID_API', 0.5, $request, $response, $exception);
@@ -118,7 +119,7 @@ class MessageTest extends TestCase
             $closure();
         };
         $closure2 = static function () use (&$exception, $request, $response) {
-            $requestException = new RequestException('Not Found', $request, $response);
+            $requestException = new ClientException('Not Found', $request, $response);
             $exception = new Exception($requestException, 'Error message');
         };
         $closure1($closure2);

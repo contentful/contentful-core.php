@@ -14,6 +14,7 @@ namespace Contentful\Tests\Core\Unit\Exception;
 use Contentful\Core\Api\Exception;
 use Contentful\Tests\TestCase;
 use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 
@@ -69,5 +70,15 @@ class ExceptionTest extends TestCase
         $exception = new Exception($guzzleException);
 
         $this->assertSame('This is an error', $exception->getMessage());
+    }
+
+    public function testRequestFailureWithoutResponse(): void
+    {
+        $request = new Request('GET', 'https://example.invalid/entries');
+        $failure = new RequestException('Request failed', $request);
+        $exception = new Exception($failure);
+
+        $this->assertNull($exception->getResponse());
+        $this->assertSame($failure->getMessage(), $exception->getMessage());
     }
 }
